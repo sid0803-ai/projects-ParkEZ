@@ -8,12 +8,14 @@ import { formatINR, formatRange } from "@/lib/format";
 import { calculateAmount } from "@/lib/pricing";
 import { fromLocalInputValue } from "@/lib/time";
 import type { ParkingDTO, VehicleType } from "@/lib/types";
+import MobileActionBar from "./MobileActionBar";
 import ParkingImage from "./ParkingImage";
 import PayButton from "./PayButton";
 import StepIndicator from "./StepIndicator";
 
 const DURATIONS = [1, 2, 3, 4, 6, 8, 12, 24, 48, 72];
 const durationLabel = (h: number) => (h < 24 ? `${h} hour${h > 1 ? "s" : ""}` : `${h / 24} day${h > 24 ? "s" : ""}`);
+const durationChip = (h: number) => (h < 24 ? `${h}h` : `${h / 24}d`);
 
 export default function BookingFlow({ parking, defaultStart }: { parking: ParkingDTO; defaultStart: string }) {
   const router = useRouter();
@@ -63,7 +65,7 @@ export default function BookingFlow({ parking, defaultStart }: { parking: Parkin
     return (
       <div className="space-y-5">
         <StepIndicator current={2} />
-        <h1 className="text-2xl font-bold">Review & pay</h1>
+        <h1 className="text-xl font-bold sm:text-2xl">Review & pay</h1>
         {summary}
         <dl className="card divide-y divide-slate-100 text-sm">
           {[
@@ -83,8 +85,10 @@ export default function BookingFlow({ parking, defaultStart }: { parking: Parkin
           </div>
         </dl>
         <p className="text-xs text-slate-500">Your slot is held for 15 minutes while you pay.</p>
-        <PayButton bookingId={booking.id} amount={booking.amount} onPaid={() => router.push(`/bookings/${booking.id}?confirmed=1`)} />
         <button className="btn btn-secondary w-full" onClick={() => setBooking(null)}>Change time</button>
+        <MobileActionBar>
+          <PayButton bookingId={booking.id} amount={booking.amount} onPaid={() => router.push(`/bookings/${booking.id}?confirmed=1`)} />
+        </MobileActionBar>
       </div>
     );
   }
@@ -93,22 +97,27 @@ export default function BookingFlow({ parking, defaultStart }: { parking: Parkin
   return (
     <form onSubmit={createBooking} className="space-y-5">
       <StepIndicator current={1} />
-      <h1 className="text-2xl font-bold">When do you need parking?</h1>
+      <h1 className="text-xl font-bold sm:text-2xl">When do you need parking?</h1>
       {summary}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label htmlFor="start" className="label">Arrive at</label>
-          <input id="start" type="datetime-local" className="input" value={start} min={defaultStart} step={900}
-            onChange={(e) => setStart(e.target.value)} required />
-        </div>
-        <div>
-          <label htmlFor="hours" className="label">Duration</label>
-          <select id="hours" className="input" value={hours} onChange={(e) => setHours(Number(e.target.value))}>
-            {DURATIONS.map((h) => <option key={h} value={h}>{durationLabel(h)}</option>)}
-          </select>
-        </div>
+      <div>
+        <label htmlFor="start" className="label">Arrive at</label>
+        <input id="start" type="datetime-local" className="input" value={start} min={defaultStart} step={900}
+          onChange={(e) => setStart(e.target.value)} required />
       </div>
+
+      <fieldset>
+        <legend className="label">How long?</legend>
+        <div className="grid grid-cols-5 gap-2">
+          {DURATIONS.map((h) => (
+            <button type="button" key={h} onClick={() => setHours(h)} aria-pressed={hours === h} aria-label={durationLabel(h)}
+              className={`chip px-0 ${hours === h ? "chip-active" : ""}`}>
+              {durationChip(h)}
+            </button>
+          ))}
+        </div>
+        {validStart && <p className="mt-2 text-sm text-slate-600">{formatRange(startDate.toISOString(), endDate.toISOString())}</p>}
+      </fieldset>
 
       {parking.vehicleTypes.length > 1 && (
         <fieldset>
@@ -130,19 +139,22 @@ export default function BookingFlow({ parking, defaultStart }: { parking: Parkin
           value={vehicleNumber} onChange={(e) => setVehicleNumber(e.target.value)} />
       </div>
 
-      <div className="card flex items-center justify-between p-4">
-        <div>
-          <p className="text-sm text-slate-500">{validStart ? formatRange(startDate.toISOString(), endDate.toISOString()) : "—"}</p>
-          <p className="text-xs text-slate-400">{formatINR(parking.pricePerHour)}/hr{parking.pricePerDay ? ` · ${formatINR(parking.pricePerDay)}/day max` : ""}</p>
-        </div>
-        <p className="text-2xl font-bold">{formatINR(amount)}</p>
-      </div>
-
       {closedReason && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{closedReason}</p>}
       {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-      <button className="btn btn-primary btn-lg w-full" disabled={busy || Boolean(closedReason)}>
-        {busy ? "Checking availability…" : "Continue"}
-      </button>
+
+      <MobileActionBar>
+        <div className="flex items-center gap-4">
+          <div className="min-w-0 flex-1">
+            <p className="text-xl font-bold leading-tight sm:text-2xl">{formatINR(amount)}</p>
+            <p className="truncate text-xs text-slate-500">
+              {durationLabel(hours)} · {formatINR(parking.pricePerHour)}/hr{parking.pricePerDay ? ` · max ${formatINR(parking.pricePerDay)}/day` : ""}
+            </p>
+          </div>
+          <button className="btn btn-primary btn-lg flex-1" disabled={busy || Boolean(closedReason)}>
+            {busy ? "Checking…" : "Continue"}
+          </button>
+        </div>
+      </MobileActionBar>
     </form>
   );
 }

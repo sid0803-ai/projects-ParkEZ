@@ -11,22 +11,57 @@
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
+/* Mobile polish: no grey tap flash, no double-tap zoom delay, no iOS text inflation. */
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  a, button, input, select, textarea, label { touch-action: manipulation; }
+  /* iOS zooms into any form field under 16px; keep them at 16px on phones. */
+  @media (max-width: 639px) {
+    input, select, textarea { font-size: 16px; }
+  }
+}
+
 /* Small set of shared primitives; everything else is plain utilities in the components. */
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition
+    /* min-h-11 = 44px, the recommended minimum touch target */
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition
+      active:scale-[0.98]
       focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500
       disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary { @apply bg-brand-600 text-white hover:bg-brand-700; }
   .btn-secondary { @apply border border-slate-300 bg-white text-slate-800 hover:bg-slate-50; }
   .btn-danger { @apply border border-red-200 bg-white text-red-700 hover:bg-red-50; }
-  .btn-lg { @apply px-5 py-3 text-base; }
+  .btn-lg { @apply min-h-12 px-5 py-3 text-base; }
 
   .input {
-    @apply block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900
+    @apply block min-h-12 w-full min-w-0 appearance-none rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900
       placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200;
   }
   .label { @apply mb-1.5 block text-sm font-medium text-slate-700; }
   .card { @apply rounded-2xl border border-slate-200 bg-white shadow-sm; }
+
+  /* Tappable pill used for filters and quick picks. */
+  .chip {
+    @apply inline-flex min-h-10 shrink-0 items-center justify-center gap-1 rounded-full border border-slate-300 bg-white px-3.5
+      text-sm font-medium text-slate-700 transition active:scale-95;
+  }
+  .chip-active { @apply border-brand-600 bg-brand-600 text-white; }
+
+  /* Native <select> with a custom chevron (appearance-none removes the platform arrow). */
+  .select-pill {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 7.5 10 12l4.5-4.5' stroke='%2364748b' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.7rem center;
+    background-size: 1.1rem;
+  }
+
+  /* Horizontal scroller without a visible scrollbar (filter rows, galleries). */
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
 }

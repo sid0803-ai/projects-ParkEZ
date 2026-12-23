@@ -11,7 +11,8 @@ export default function StepIndicator({ current }: { current: 1 | 2 | 3 }) {
             <span className={`grid size-6 shrink-0 place-items-center rounded-full ${state === "todo" ? "bg-slate-200 text-slate-500" : "bg-brand-600 text-white"}`}>
               {state === "done" ? "✓" : n}
             </span>
-            <span className={state === "todo" ? "text-slate-400" : "text-slate-800"}>{label}</span>
+            {/* Phones show only the current step's label so the bar fits 320px screens. */}
+            <span className={`${state === "active" ? "" : "hidden sm:inline"} whitespace-nowrap ${state === "todo" ? "text-slate-400" : "text-slate-800"}`}>{label}</span>
             {n < STEPS.length && <span className="h-px flex-1 bg-slate-200" />}
           </li>
         );

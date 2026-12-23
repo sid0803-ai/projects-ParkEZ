@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { VehicleChips, VerifiedBadge } from "@/components/Badges";
+import { BackIcon } from "@/components/Icons";
 import MapView from "@/components/MapView";
+import MobileActionBar from "@/components/MobileActionBar";
 import ParkingImage from "@/components/ParkingImage";
 import { getCurrentUser } from "@/lib/auth";
 import { describeAvailability } from "@/lib/availability";
@@ -29,11 +31,13 @@ export default async function ParkingDetailsPage({ params }: Props) {
     : null;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5 pb-24 sm:pb-0">
-      <Link href="/search" className="text-sm font-medium text-brand-600">← Back to results</Link>
+    <div className="mx-auto max-w-3xl space-y-5">
+      <Link href="/search" className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-medium text-brand-600 active:bg-brand-50">
+        <BackIcon className="size-4" /> Back to results
+      </Link>
 
       {/* Swipeable gallery: CSS scroll-snap, no JS needed */}
-      <div className="-mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+      <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
         {(parking.images.length ? parking.images : [null]).map((src, i) => (
           <ParkingImage key={i} src={src} alt={`${parking.title} photo ${i + 1}`}
             className="aspect-[16/10] w-[88%] shrink-0 snap-center rounded-2xl sm:w-[70%]" />
@@ -46,7 +50,7 @@ export default async function ParkingDetailsPage({ params }: Props) {
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold">{parking.title}</h1>
+          <h1 className="text-xl font-bold sm:text-2xl">{parking.title}</h1>
           <p className="text-slate-600">{parking.address}</p>
           <div className="mt-2"><VehicleChips types={parking.vehicleTypes} /></div>
         </div>
@@ -89,21 +93,28 @@ export default async function ParkingDetailsPage({ params }: Props) {
       <div className="space-y-2">
         <MapView center={{ lat: parking.lat, lng: parking.lng }} zoom={16}
           markers={[{ id: parking.id, lat: parking.lat, lng: parking.lng, label: "P" }]} className="h-56" />
-        <a href={directionsUrl(parking.lat, parking.lng)} target="_blank" rel="noreferrer" className="text-sm font-medium text-brand-600">
-          Open directions in Google Maps ↗
+        <a href={directionsUrl(parking.lat, parking.lng)} target="_blank" rel="noreferrer" className="btn btn-secondary w-full sm:w-auto">
+          🧭 Get directions
         </a>
       </div>
 
-      {/* Sticky CTA on mobile */}
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white p-3 sm:static sm:border-0 sm:bg-transparent sm:p-0">
+      <MobileActionBar>
         {isOwnListing ? (
-          <p className="text-center text-sm text-slate-500">This is your listing.</p>
-        ) : parking.isActive ? (
-          <Link href={`/book/${parking.id}`} className="btn btn-primary btn-lg w-full">Book this spot</Link>
+          <p className="py-3 text-center text-sm text-slate-500">This is your listing.</p>
         ) : (
-          <button className="btn btn-primary btn-lg w-full" disabled>Not available</button>
+          <div className="flex items-center gap-4">
+            <p className="shrink-0 sm:hidden">
+              <span className="text-xl font-bold">{formatINR(parking.pricePerHour)}</span>
+              <span className="text-sm text-slate-500">/hr</span>
+            </p>
+            {parking.isActive ? (
+              <Link href={`/book/${parking.id}`} className="btn btn-primary btn-lg flex-1">Book this spot</Link>
+            ) : (
+              <button className="btn btn-primary btn-lg flex-1" disabled>Not available</button>
+            )}
+          </div>
         )}
-      </div>
+      </MobileActionBar>
     </div>
   );
 }

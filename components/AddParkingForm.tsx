@@ -7,6 +7,7 @@ import { DAY_NAMES } from "@/lib/time";
 import type { VehicleType } from "@/lib/types";
 import ImageUploader from "./ImageUploader";
 import LocationPicker from "./LocationPicker";
+import MobileActionBar from "./MobileActionBar";
 
 export default function AddParkingForm({ defaultCenter }: { defaultCenter: { lat: number; lng: number } }) {
   const router = useRouter();
@@ -124,7 +125,7 @@ export default function AddParkingForm({ defaultCenter }: { defaultCenter: { lat
             <div className="flex flex-wrap gap-1.5">
               {DAY_NAMES.map((d, i) => (
                 <button type="button" key={d} onClick={() => setDays(toggle(days, i))}
-                  className={`rounded-lg border px-2.5 py-1.5 text-sm font-medium ${days.includes(i) ? "border-brand-500 bg-brand-50 text-brand-700" : "border-slate-300 text-slate-500"}`}>
+                  className={`min-h-10 min-w-11 rounded-lg border px-2.5 text-sm font-medium ${days.includes(i) ? "border-brand-500 bg-brand-50 text-brand-700" : "border-slate-300 text-slate-500"}`}>
                   {d}
                 </button>
               ))}
@@ -140,7 +141,9 @@ export default function AddParkingForm({ defaultCenter }: { defaultCenter: { lat
       </section>
 
       {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-      <button className="btn btn-primary btn-lg w-full" disabled={busy}>{busy ? "Publishing…" : "Publish listing"}</button>
+      <MobileActionBar>
+        <button className="btn btn-primary btn-lg w-full" disabled={busy}>{busy ? "Publishing…" : "Publish listing"}</button>
+      </MobileActionBar>
     </form>
   );
 }
